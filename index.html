@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>20 सवाल — छोटा सर्वे</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b5d4;--muted:#94a3b8;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter,system-ui,Segoe UI,Roboto,'Noto Sans',sans-serif}
+    body{margin:0;min-height:100vh;background: linear-gradient(180deg,#071027 0%, #07172b 60%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:24px}
+    .container{width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(2,6,23,0.7)}
+    header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+    header h1{font-size:20px;margin:0}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .progress{height:10px;background:var(--glass);border-radius:999px;overflow:hidden;margin:14px 0}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7c3aed);width:0%;transition:width .3s ease}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+    .question-count{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .qtext{font-size:18px;margin:8px 0 16px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .option{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .option.selected{border-color:var(--accent);box-shadow:0 6px 20px rgba(6,182,212,0.08);transform:translateY(-1px)}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+    button{background:var(--accent);border:none;color:#042a2f;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+    footer small{color:var(--muted)}
+    .summary{display:none}
+    .summary h2{margin-top:0}
+    .summary-list{margin:12px 0}
+    .summary-item{background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-bottom:8px}
+    .actions{display:flex;gap:10px;margin-top:16px}
+    @media (max-width:640px){.qtext{font-size:16px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="width:54px;height:54px;border-radius:10px;background:linear-gradient(135deg,#022b35,#083048);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)">Q</div>
+      <div>
+        <h1>20 सवाल — छोटा सर्वे</h1>
+        <p>सवाल एक-एक करके पुछें। जवाब देकर आगे बढ़ें — पूरा होने पर सारांश और डाउनलोड मिलेगा।</p>
+      </div>
+    </header>
+
+    <div class="progress" aria-hidden><i id="progressBar"></i></div>
+
+    <div class="card">
+      <div id="quizArea">
+        <div class="question-count" id="qcount">सवाल 1 / 20</div>
+        <div class="qtext" id="qtext">लोड कर रहा है...</div>
+
+        <div class="options" id="options"></div>
+
+        <div class="controls">
+          <div>
+            <button class="ghost" id="prevBtn">पिछला</button>
+          </div>
+          <div>
+            <button id="nextBtn">आगे</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary" id="summary">
+        <h2>धन्यवाद! आपका सारांश</h2>
+        <div class="summary-list" id="summaryList"></div>
+        <div class="actions">
+          <button id="downloadBtn">जवाब डाउनलोड (JSON)</button>
+          <button class="ghost" id="restartBtn">फिर से शुरू करें</button>
+        </div>
+      </div>
+
+    </div>
+
+    <footer style="margin-top:12px"><small>सर्वे में कुल 20 सवाल — उत्तर अज्ञात रहेंगे जब तक आप साझा न करें।</small></footer>
+  </div>
+
+  <script>
+    // 20 sample questions in Hindi (mix of multiple-choice and short-answer)
+    const QUESTIONS = [
+      {type:'mcq', q:'आपका नाम क्या है?', opts:['(लिखें)']},
+      {type:'mcq', q:'आपकी आयु क्या है?', opts:['<18','18-25','26-35','36-50','50+']},
+      {type:'mcq', q:'आप किस शहर में रहते हैं?', opts:['(लिखें)']},
+      {type:'mcq', q:'आपका मुख्य पेशा क्या है?', opts:['Student','नौकरी','Self-employed','घरेलू','अन्य']},
+      {type:'mcq', q:'क्या आप सोशल मीडिया से कमाई करना चाहते हैं?', opts:['हाँ','नहीं']},
+      {type:'mcq', q:'आप सप्ताह में कितने घंटे ऑनलाइन काम कर सकते हैं?', opts:['<5','5-15','15-25','25+']},
+      {type:'mcq', q:'आपके पास कौन-सा कौशल है?', opts:['लिखना','डिजिटल मार्केटिंग','डिजाइन','वीडियो एडिटिंग','अन्य']},
+      {type:'mcq', q:'आप किस प्लेटफ़ॉर्म पर ज़्यादा सक्रिय हैं?', opts:['YouTube','Instagram','X/Twitter','Facebook','LinkedIn']},
+      {type:'mcq', q:'क्या आपने कभी कोई कोर्स खरीदा है?', opts:['हाँ','नहीं']},
+      {type:'mcq', q:'आपको सीखने का सबसे अच्छा तरीका क्या लगता है?', opts:['वीडियो','लाइव क्लास','इ-बुक','वर्कशॉप']},
+      {type:'mcq', q:'आपका लक्ष्य 6 महीने में क्या है?', opts:['नौकरी पाना','फ्रीलांसिंग शुरू','साइड इनकम बनाना','बिज़नेस शुरू करना']},
+      {type:'mcq', q:'आपको सबसे बड़ी बाधा क्या लगती है?', opts:['समय की कमी','ज्ञान की कमी','साहस की कमी','संसाधनों की कमी']},
+      {type:'mcq', q:'क्या आप पैसे निवेश करने को तैयार हैं (कोर्स/टूल्स)?', opts:['हाँ','नहीं','शायद']},
+      {type:'mcq', q:'आप किन विषयों पर कंटेंट देखना पसंद करेंगे?', opts:['कौशल शिक्षा','कमाई के तरीके','मोटिवेशन','कदम-दर-कदम गाइड']},
+      {type:'mcq', q:'आपको सप्ताह में कितनी बार मदद/मेंटॉर चाहिए?', opts:['हर दिन','साप्ताहिक','महीने में एक','जब जरूरत हो']},
+      {type:'mcq', q:'क्या आप समूह (community) का हिस्सा बनना चाहेंगे?', opts:['हाँ','नहीं']},
+      {type:'mcq', q:'आपकी प्राथमिक भाषा क्या है?', opts:['हिंदी','English','Odia','Other']},
+      {type:'mcq', q:'आप कौनसी उम्र के दर्शकों के लिए कंटेंट बनाना चाहेंगे?', opts:['किशोर','युवा (18-35)','मध्यम आयु','वरिष्ठ']},
+      {type:'mcq', q:'आप भविष्य में क्या हासिल करना चाहते हैं?', opts:['आर्थिक स्वतंत्रता','स्थिर नौकरी','छोटा बिज़नेस','अन्य']},
+      {type:'mcq', q:'कृपया कोई अतिरिक्त टिप्पणी या प्रश्न लिखें:', opts:['(लिखें)']}
+    ];
+
+    // store answers
+    const answers = new Array(QUESTIONS.length).fill(null);
+    let idx = 0;
+
+    const qcountEl = document.getElementById('qcount');
+    const qtextEl = document.getElementById('qtext');
+    const optionsEl = document.getElementById('options');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+    const quizArea = document.getElementById('quizArea');
+    const summaryEl = document.getElementById('summary');
+    const summaryList = document.getElementById('summaryList');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function renderQuestion(i){
+      const item = QUESTIONS[i];
+      qcountEl.textContent = `सवाल ${i+1} / ${QUESTIONS.length}`;
+      qtextEl.textContent = item.q;
+      optionsEl.innerHTML = '';
+
+      // if the option is a single text input marker '(लिखें)' render a text input
+      if(item.opts.length === 1 && item.opts[0].includes('(लिखें)')){
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = 'यहाँ लिखें...';
+        input.style.padding = '12px';
+        input.style.borderRadius = '8px';
+        input.style.border = '1px solid rgba(255,255,255,0.04)';
+        input.style.width = '100%';
+        input.value = answers[i] || '';
+        input.addEventListener('input', e=> answers[i]=e.target.value);
+        optionsEl.appendChild(input);
+      } else {
+        item.opts.forEach((o, idxOpt)=>{
+          const div = document.createElement('div');
+          div.className = 'option';
+          div.textContent = o;
+          if(answers[i] === o) div.classList.add('selected');
+          div.addEventListener('click', ()=>{
+            answers[i] = o;
+            // update UI
+            Array.from(optionsEl.children).forEach(ch=>ch.classList.remove('selected'));
+            div.classList.add('selected');
+          });
+          optionsEl.appendChild(div);
+        });
+      }
+
+      // buttons
+      prevBtn.disabled = (i===0);
+      nextBtn.textContent = (i === QUESTIONS.length-1) ? 'सबमिट करें' : 'आगे';
+
+      // progress
+      const pct = Math.round(((i) / (QUESTIONS.length)) * 100);
+      progressBar.style.width = pct + '%';
+    }
+
+    prevBtn.addEventListener('click', ()=>{
+      if(idx>0){ idx--; renderQuestion(idx); }
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      // simple validation: require answer (for non-optional)
+      if(!answers[idx] || answers[idx] === ''){
+        // if current is optional text, allow empty
+        const q=QUESTIONS[idx];
+        if(!(q.opts.length===1 && q.opts[0].includes('(लिखें)'))){
+          alert('कृपया पहले उत्तर दें।');
+          return;
+        }
+      }
+
+      if(idx < QUESTIONS.length-1){ idx++; renderQuestion(idx); }
+      else finishQuiz();
+    });
+
+    function finishQuiz(){
+      // show summary
+      quizArea.style.display = 'none';
+      summaryEl.style.display = 'block';
+      progressBar.style.width = '100%';
+      // build summary
+      summaryList.innerHTML = '';
+      QUESTIONS.forEach((q,i)=>{
+        const wrap = document.createElement('div');
+        wrap.className = 'summary-item';
+        const h = document.createElement('div'); h.style.fontWeight='700'; h.textContent = (i+1)+'. '+q.q;
+        const a = document.createElement('div'); a.style.marginTop='6px'; a.textContent = answers[i] || 'उत्तर नहीं दिया गया';
+        wrap.appendChild(h); wrap.appendChild(a);
+        summaryList.appendChild(wrap);
+      });
+    }
+
+    downloadBtn.addEventListener('click', ()=>{
+      const payload = {startedAt: new Date().toISOString(), answers: QUESTIONS.map((q,i)=>({question:q.q, answer:answers[i]||null}))};
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'survey-answers.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    restartBtn.addEventListener('click', ()=>{
+      for(let i=0;i<answers.length;i++) answers[i]=null;
+      idx=0; summaryEl.style.display='none'; quizArea.style.display='block'; renderQuestion(0);
+    });
+
+    // initial render
+    renderQuestion(0);
+  </script>
+</body>
+</html>
+

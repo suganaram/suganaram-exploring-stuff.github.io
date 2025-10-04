@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candle Store</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      background: #fffaf5;
+      color: #333;
+    }
+    header {
+      background: #ffb347;
+      padding: 15px 20px;
+      text-align: center;
+    }
+    header h1 {
+      color: white;
+      font-size: 2rem;
+    }
+    nav {
+      background: #ff8c42;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .hero {
+      background: url('https://images.unsplash.com/photo-1504198458649-3128b932f49b') no-repeat center center/cover;
+      height: 60vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-shadow: 2px 2px 6px #000;
+    }
+    .hero h2 {
+      font-size: 3rem;
+    }
+    .products {
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .products h2 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      color: #ff8c42;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .card h3 {
+      margin: 10px 0;
+      color: #333;
+    }
+    .card p {
+      color: #555;
+      font-size: 14px;
+    }
+    .card button {
+      background: #ff8c42;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✨ My Candle Store ✨</h1>
+  </header>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Shop</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </nav>
+  <section class="hero">
+    <h2>Light Up Your Life With Beautiful Candles</h2>
+  </section>
+  <section class="products">
+    <h2>Our Best Candles</h2>
+    <div class="product-grid">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1600334129128-45e7b41d174a" alt="Candle">
+        <h3>Vanilla Scent</h3>
+        <p>Soothing vanilla fragrance for your home.</p>
+        <button>Buy Now</button>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1556229010-aa3b1c6dcd8b" alt="Candle">
+        <h3>Lavender Candle</h3>
+        <p>Relax with calming lavender aroma.</p>
+        <button>Buy Now</button>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1505575967455-40e256f73376" alt="Candle">
+        <h3>Rose Candle</h3>
+        <p>Romantic rose-scented candle for special moments.</p>
+        <button>Buy Now</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p>© 2025 My Candle Store | All Rights Reserved</p>
+  </footer>
+</body>
+</html>
